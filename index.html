@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parts of Speech Explorer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/fontsource/css/dm-sans@latest/latin-400-normal.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/fontsource/css/dm-sans@latest/latin-500-normal.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/fontsource/css/dm-sans@latest/latin-600-normal.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/fontsource/css/dm-sans@latest/latin-700-normal.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/fontsource/css/fraunces@latest/latin-700-normal.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/fontsource/css/fraunces@latest/latin-800-normal.css" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #17324d;
+      --cream: #fff9ec;
+      --orange: #f46b3f;
+      --yellow: #ffd166;
+      --green: #4da984;
+      --blue: #3977d4;
+      --line: rgba(23, 50, 77, .10);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "DM Sans", sans-serif;
+      background-color: var(--cream);
+    }
+
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid #3977d4;
+      outline-offset: 3px;
+    }
+
+    .notebook-bg {
+      background-image:
+        linear-gradient(90deg, transparent 0, transparent 38px, rgba(244,107,63,.14) 39px, transparent 40px),
+        repeating-linear-gradient(0deg, transparent 0, transparent 31px, var(--line) 32px);
+      background-size: 100% 100%, 100% 32px;
+    }
+
+    .display-font { font-family: "Fraunces", serif; }
+
+    .paper-shadow {
+      box-shadow: 7px 8px 0 rgba(23, 50, 77, .12);
+      border: 2px solid rgba(23, 50, 77, .9);
+    }
+
+    .hero-photo {
+      clip-path: polygon(3% 2%, 97% 0, 100% 94%, 93% 100%, 4% 97%, 0 8%);
+    }
+
+    .material-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .material-card:hover {
+      transform: translateY(-5px) rotate(-.3deg);
+      box-shadow: 9px 12px 0 rgba(23, 50, 77, .14);
+    }
+    .material-card::after {
+      content: "";
+      position: absolute;
+      width: 76px;
+      height: 22px;
+      top: -5px;
+      right: -17px;
+      transform: rotate(35deg);
+      background: rgba(255,255,255,.42);
+    }
+
+    .detail-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows .3s ease, margin-top .3s ease;
+    }
+    .detail-panel > div { overflow: hidden; }
+    .material-card.is-open .detail-panel {
+      grid-template-rows: 1fr;
+      margin-top: 1rem;
+    }
+    .material-card.is-open .detail-chevron { transform: rotate(180deg); }
+    .detail-chevron { transition: transform .25s ease; }
+
+    .quiz-option {
+      transition: transform .15s ease, background-color .2s ease, border-color .2s ease;
+    }
+    .quiz-option:not(:disabled):hover {
+      transform: translateX(5px);
+      border-color: var(--blue);
+    }
+    .quiz-option.is-correct {
+      background: #dff7e9 !important;
+      border-color: #25825c !important;
+      color: #164f39 !important;
+    }
+    .quiz-option.is-wrong {
+      background: #ffe4dc !important;
+      border-color: #d94d28 !important;
+      color: #7d2c18 !important;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      animation: reveal .65s ease forwards;
+    }
+    .delay-1 { animation-delay: .08s; }
+    .delay-2 { animation-delay: .16s; }
+    .delay-3 { animation-delay: .24s; }
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden-force { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+ </head>
+ <body data-template-id="__page-root" class="w-full min-h-screen notebook-bg">
+  <header class="w-full px-4 sm:px-6 pt-4">
+   <nav data-template-id="top-nav" class="canva-header max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#17324d] px-4 py-3 sm:px-6 paper-shadow" aria-label="Navigasi utama"><a href="#top" class="flex items-center gap-3 rounded-lg"> <span class="grid h-10 w-10 place-items-center rounded-xl bg-[#ffd166] border-2 border-[#17324d]" aria-hidden="true"> <i data-lucide="book-open" class="h-5 w-5"></i> </span> <span data-template-id="brand-name" class="canva-text display-font font-bold">Parts of Speech Explorer</span> </a>
+    <div class="flex items-center gap-2"><a data-template-id="nav-material" href="#materi" class="canva-link rounded-xl px-3 py-2 font-bold hover:bg-[#fff3c4]">Materi</a> <a data-template-id="nav-quiz" href="#kuis" class="canva-link rounded-xl px-4 py-2 font-bold border-2 border-[#17324d] shadow-[3px_3px_0_#17324d] hover:translate-y-0.5 hover:shadow-none transition">Kuis</a>
+    </div>
+   </nav>
+  </header>
+  <main id="top" class="w-full">
+   <section class="max-w-7xl mx-auto grid lg:grid-cols-[1.08fr_.92fr] gap-10 items-center px-6 py-14 lg:py-20">
+    <div class="reveal">
+     <div data-template-id="hero-kicker" class="canva-tag inline-flex items-center gap-2 rounded-full border-2 border-[#17324d] px-4 py-2 font-bold uppercase tracking-wider shadow-[3px_3px_0_#17324d]">📚 Belajar Bahasa Inggris</div>
+     <h1 data-template-id="hero-title" class="canva-text display-font mt-7 max-w-3xl font-extrabold leading-[1.02]">Jelajahi <span class="text-[#f46b3f]">8 Kelas Kata</span> yang Membangun Setiap Kalimat</h1>
+     <p data-template-id="hero-description" class="canva-text mt-6 max-w-2xl leading-relaxed">Pelajari jenis-jenis kata dasar (parts of speech) dalam bahasa Inggris melalui materi interaktif yang mudah dipahami, lalu uji pemahamanmu dengan kuis seru yang menantang!</p>
+     <div class="mt-8 flex flex-wrap gap-4"><a data-template-id="hero-start-button" href="#materi" class="canva-button inline-flex items-center gap-2 rounded-xl border-2 border-[#17324d] px-6 py-3 font-bold shadow-[5px_5px_0_#17324d] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-none"> <span>Mulai Belajar</span><i data-lucide="arrow-down" class="h-5 w-5"></i> </a> <a data-template-id="hero-quiz-button" href="#kuis" class="canva-button inline-flex items-center gap-2 rounded-xl border-2 border-[#17324d] px-6 py-3 font-bold transition hover:bg-white"> <i data-lucide="sparkles" class="h-5 w-5"></i><span>Langsung Kuis</span> </a>
+     </div>
+    </div>
+    <div class="relative reveal delay-2">
+     <div class="absolute -left-4 -top-5 h-24 w-24 rounded-full bg-[#ffd166] border-2 border-[#17324d]"></div>
+     <div class="absolute -right-3 -bottom-5 h-20 w-20 rotate-12 bg-[#4da984] border-2 border-[#17324d]"></div>
+     <figure class="relative rotate-1 bg-white p-3 paper-shadow"><img data-template-id="hero-image" loading="lazy" class="canva-image hero-photo w-full aspect-[4/3] object-cover" src="hero-grammar.png">
+      <figcaption data-template-id="hero-caption" class="canva-text display-font px-3 py-4 text-center font-bold">Setiap kata punya perannya masing-masing ✨</figcaption>
+     </figure>
+    </div>
+   </section>
+   <section id="materi" class="w-full px-6 py-16">
+    <div class="max-w-7xl mx-auto">
+     <div class="max-w-3xl reveal">
+      <p data-template-id="material-kicker" class="canva-text font-bold uppercase tracking-[.18em]">Materi Pembelajaran</p>
+      <h2 data-template-id="material-title" class="canva-text display-font mt-2 font-extrabold">8 Kelas Kata (Parts of Speech)</h2>
+      <p data-template-id="material-description" class="canva-text mt-4 leading-relaxed">Dalam bahasa Inggris, setiap kata dikategorikan ke dalam salah satu dari delapan kelas kata berdasarkan fungsinya dalam kalimat. Kenali masing-masing kelas kata berikut ini dan klik "Lihat Detail" untuk penjelasan lebih lanjut!</p>
+     </div>
+     <div class="mt-10 grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
+      <article data-template-id="noun-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-1" style="background-color:#fff3c4;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="box"></i></span> <span data-template-id="noun-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Benda</span>
+       </div>
+       <h3 data-template-id="noun-title" class="canva-text display-font mt-5 font-extrabold">Noun</h3>
+       <p data-template-id="noun-definition" class="canva-text mt-2 leading-relaxed">Kata yang digunakan untuk menyebut orang, tempat, benda, atau ide.</p>
+       <p data-template-id="noun-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "book", "city", "happiness"</p><button data-template-id="noun-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="noun-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Noun bisa berupa kata benda konkret (meja, buku, kucing) atau abstrak (kebahagiaan, kebebasan, cinta). Noun juga bisa berbentuk tunggal (singular) seperti "cat" atau jamak (plural) seperti "cats".</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="pronoun-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-2" style="background-color:#d9ecff;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="user-round"></i></span> <span data-template-id="pronoun-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Ganti</span>
+       </div>
+       <h3 data-template-id="pronoun-title" class="canva-text display-font mt-5 font-extrabold">Pronoun</h3>
+       <p data-template-id="pronoun-definition" class="canva-text mt-2 leading-relaxed">Kata yang digunakan untuk menggantikan kata benda agar tidak terjadi pengulangan.</p>
+       <p data-template-id="pronoun-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "she", "they", "it", "we"</p><button data-template-id="pronoun-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="pronoun-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Pronoun membuat kalimat lebih efisien. Daripada mengatakan "Ani membaca buku Ani", kita cukup mengatakan "Ani membaca bukunya" atau "She reads her book". Pronoun memiliki berbagai jenis: personal, possessive, reflexive, dan demonstrative.</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="verb-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-3" style="background-color:#ffd6d6;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="zap"></i></span> <span data-template-id="verb-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Kerja</span>
+       </div>
+       <h3 data-template-id="verb-title" class="canva-text display-font mt-5 font-extrabold">Verb</h3>
+       <p data-template-id="verb-definition" class="canva-text mt-2 leading-relaxed">Kata yang menunjukkan tindakan, keadaan, atau peristiwa.</p>
+       <p data-template-id="verb-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "run", "think", "is", "eat"</p><button data-template-id="verb-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="verb-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Verb adalah jantung dari sebuah kalimat. Ada verb aksi (run, eat, write) dan linking verb (be, seem, become). Verb juga berubah bentuk berdasarkan waktu (tenses) — misalnya "eat" menjadi "ate" di masa lampau.</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="adjective-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-1" style="background-color:#e0f5e9;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="palette"></i></span> <span data-template-id="adjective-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Sifat</span>
+       </div>
+       <h3 data-template-id="adjective-title" class="canva-text display-font mt-5 font-extrabold">Adjective</h3>
+       <p data-template-id="adjective-definition" class="canva-text mt-2 leading-relaxed">Kata yang digunakan untuk mendeskripsikan atau memodifikasi kata benda.</p>
+       <p data-template-id="adjective-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "beautiful", "tall", "happy"</p><button data-template-id="adjective-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="adjective-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Adjective memberikan informasi lebih tentang noun, seperti ukuran (big), warna (red), bentuk (round), atau kualitas (kind). Letaknya biasanya sebelum noun ("a red car") atau setelah verb 'to be' ("The car is red").</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="adverb-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-2" style="background-color:#fff3c4;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="gauge"></i></span> <span data-template-id="adverb-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Keterangan</span>
+       </div>
+       <h3 data-template-id="adverb-title" class="canva-text display-font mt-5 font-extrabold">Adverb</h3>
+       <p data-template-id="adverb-definition" class="canva-text mt-2 leading-relaxed">Kata yang memodifikasi verb, adjective, atau adverb lainnya.</p>
+       <p data-template-id="adverb-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "quickly", "very", "often"</p><button data-template-id="adverb-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="adverb-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Adverb menjawab pertanyaan bagaimana (how), kapan (when), di mana (where), dan seberapa sering (how often). Banyak adverb terbentuk dari adjective + -ly, misalnya "quick" menjadi "quickly".</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="preposition-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-3" style="background-color:#d9ecff;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="map-pin"></i></span> <span data-template-id="preposition-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Depan</span>
+       </div>
+       <h3 data-template-id="preposition-title" class="canva-text display-font mt-5 font-extrabold">Preposition</h3>
+       <p data-template-id="preposition-definition" class="canva-text mt-2 leading-relaxed">Kata yang menunjukkan hubungan antara kata benda dengan bagian kalimat lainnya.</p>
+       <p data-template-id="preposition-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "in", "on", "between"</p><button data-template-id="preposition-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="preposition-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Preposition sering menunjukkan posisi, arah, atau waktu. Contoh: "The book is on the table" (posisi), "She arrived at 5 PM" (waktu), "He walked toward the park" (arah).</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="conjunction-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-1" style="background-color:#ffd6d6;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="link-2"></i></span> <span data-template-id="conjunction-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Sambung</span>
+       </div>
+       <h3 data-template-id="conjunction-title" class="canva-text display-font mt-5 font-extrabold">Conjunction</h3>
+       <p data-template-id="conjunction-definition" class="canva-text mt-2 leading-relaxed">Kata yang digunakan untuk menghubungkan kata, frasa, atau klausa.</p>
+       <p data-template-id="conjunction-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "and", "but", "because"</p><button data-template-id="conjunction-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="conjunction-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Conjunction membuat kalimat lebih kompleks dan mengalir. Ada coordinating conjunctions (and, but, or, so) dan subordinating conjunctions (because, although, if, when) yang menghubungkan klausa dependen dengan independen.</p>
+        </div>
+       </div>
+      </article>
+      <article data-template-id="interjection-card" class="canva-card material-card rounded-2xl p-6 paper-shadow reveal delay-2" style="background-color:#e0f5e9;">
+       <div class="flex items-start justify-between gap-3"><span class="grid h-11 w-11 place-items-center rounded-xl bg-white/70 border-2 border-[#17324d]"><i data-lucide="message-circle"></i></span> <span data-template-id="interjection-label" class="canva-tag rounded-full border-2 border-[#17324d] px-3 py-1 font-bold">Kata Seru</span>
+       </div>
+       <h3 data-template-id="interjection-title" class="canva-text display-font mt-5 font-extrabold">Interjection</h3>
+       <p data-template-id="interjection-definition" class="canva-text mt-2 leading-relaxed">Kata yang digunakan untuk mengekspresikan emosi atau perasaan secara spontan.</p>
+       <p data-template-id="interjection-example" class="canva-text mt-4 rounded-xl bg-white/60 p-3 font-semibold">Contoh: "Wow!", "Oops!", "Hey!"</p><button data-template-id="interjection-toggle" type="button" class="canva-button mt-4 flex w-full items-center justify-between rounded-xl border-2 border-[#17324d] px-4 py-2 font-bold" aria-expanded="false"> <span>Lihat Detail</span><i data-lucide="chevron-down" class="detail-chevron h-5 w-5"></i> </button>
+       <div class="detail-panel">
+        <div>
+         <p data-template-id="interjection-detail" class="canva-text border-t-2 border-dashed border-[#17324d]/30 pt-4 leading-relaxed">Interjection biasanya berdiri sendiri dan sering diikuti tanda seru. Meskipun pendek, interjection memberikan warna emosional pada komunikasi. Contoh lain: "Oh no!", "Yay!", "Hurray!", "Alas!"</p>
+        </div>
+       </div>
+      </article>
+     </div>
+    </div>
+   </section>
+   <section class="w-full px-6 py-12">
+    <div data-template-id="memory-panel" class="canva-panel max-w-5xl mx-auto rounded-3xl border-2 border-[#17324d] p-7 sm:p-10 paper-shadow" style="background-color:#fff3c4;">
+     <div class="grid md:grid-cols-[.8fr_1.2fr] gap-8 items-center">
+      <div>
+       <p data-template-id="memory-kicker" class="canva-text font-bold uppercase tracking-[.18em]">💡 Tips Mengingat</p>
+       <h2 data-template-id="memory-title" class="canva-text display-font mt-2 font-extrabold">Jembatan Keledai</h2>
+       <p data-template-id="memory-description" class="canva-text mt-4 leading-relaxed">Gunakan urutan singkat ini untuk mengingat ke-8 kelas kata dengan mudah. Hafalkan singkatan berikut!</p>
+      </div>
+      <div class="rounded-2xl bg-white border-2 border-[#17324d] p-6">
+       <p data-template-id="memory-formula" class="canva-text display-font font-bold leading-relaxed text-2xl">N — P — V — Adj — Adv — Prep — Conj — Int</p>
+       <p data-template-id="memory-example" class="canva-text mt-4 border-t-2 border-dashed border-[#17324d]/25 pt-4 leading-relaxed"><strong>Contoh kalimat lengkap:</strong> "<em>Wow!</em> She quickly ran to the beautiful park and played happily with her friends." — Di kalimat ini kamu bisa menemukan semua 8 kelas kata sekaligus!</p>
+      </div>
+     </div>
+    </div>
+   </section>
+   <section id="kuis" class="w-full px-6 py-20">
+    <div class="max-w-4xl mx-auto">
+     <div class="text-center">
+      <p data-template-id="quiz-kicker" class="canva-text font-bold uppercase tracking-[.18em]">🎯 Uji Pemahamanmu</p>
+      <h2 data-template-id="quiz-title" class="canva-text display-font mt-2 font-extrabold">Kuis Parts of Speech</h2>
+      <p data-template-id="quiz-description" class="canva-text mt-4">Jawab 5 pertanyaan berikut untuk menguji pemahamanmu tentang kelas kata dalam bahasa Inggris. Selamat mencoba!</p>
+     </div>
+     <div id="quiz-shell" data-template-id="quiz-panel" class="canva-panel mt-10 rounded-3xl border-2 border-[#17324d] p-5 sm:p-9 paper-shadow" style="background-color:#fff3c4;">
+      <div class="flex items-center justify-between gap-4">
+       <p data-template-id="question-counter-label" class="canva-text font-bold">Pertanyaan</p>
+       <p id="question-counter" class="font-bold" aria-live="polite">1 / 5</p>
+      </div>
+      <div class="mt-3 h-3 overflow-hidden rounded-full border-2 border-[#17324d] bg-white">
+       <div id="quiz-progress" class="h-full bg-[#f46b3f] transition-all duration-500" style="width:20%"></div>
+      </div>
+      <div id="questions" class="mt-8">
+       <article class="quiz-question" data-index="0">
+        <h3 data-template-id="q1-question" class="canva-text display-font font-bold leading-snug">Dalam kalimat "<em>The cat sleeps on the sofa</em>", kata <strong>"cat"</strong> termasuk kelas kata apa?</h3>
+        <div class="mt-6 grid gap-3"><button data-template-id="q1-a" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">A. Verb (Kata Kerja)</button> <button data-template-id="q1-b" data-correct="true" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">B. Noun (Kata Benda)</button> <button data-template-id="q1-c" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">C. Adjective (Kata Sifat)</button>
+        </div>
+       </article>
+       <article class="quiz-question hidden-force" data-index="1">
+        <h3 data-template-id="q2-question" class="canva-text display-font font-bold leading-snug">Kata "<strong>beautiful</strong>" dalam kalimat "<em>She wore a beautiful dress</em>" termasuk kelas kata apa?</h3>
+        <div class="mt-6 grid gap-3"><button data-template-id="q2-a" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">A. Noun (Kata Benda)</button> <button data-template-id="q2-b" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">B. Adverb (Kata Keterangan)</button> <button data-template-id="q2-c" data-correct="true" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">C. Adjective (Kata Sifat)</button>
+        </div>
+       </article>
+       <article class="quiz-question hidden-force" data-index="2">
+        <h3 data-template-id="q3-question" class="canva-text display-font font-bold leading-snug">Manakah di bawah ini yang merupakan contoh <strong>Adverb</strong> (Kata Keterangan)?</h3>
+        <div class="mt-6 grid gap-3"><button data-template-id="q3-a" data-correct="true" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">A. Quickly</button> <button data-template-id="q3-b" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">B. Happy</button> <button data-template-id="q3-c" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">C. Table</button>
+        </div>
+       </article>
+       <article class="quiz-question hidden-force" data-index="3">
+        <h3 data-template-id="q4-question" class="canva-text display-font font-bold leading-snug">Dalam kalimat "<em>I like coffee <strong>but</strong> my sister prefers tea</em>", kata "but" termasuk kelas kata apa?</h3>
+        <div class="mt-6 grid gap-3"><button data-template-id="q4-a" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">A. Preposition (Kata Depan)</button> <button data-template-id="q4-b" data-correct="true" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">B. Conjunction (Kata Sambung)</button> <button data-template-id="q4-c" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">C. Interjection (Kata Seru)</button>
+        </div>
+       </article>
+       <article class="quiz-question hidden-force" data-index="4">
+        <h3 data-template-id="q5-question" class="canva-text display-font font-bold leading-snug">"<strong>Wow!</strong>" dan "<strong>Oops!</strong>" adalah contoh dari kelas kata...</h3>
+        <div class="mt-6 grid gap-3"><button data-template-id="q5-a" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">A. Noun (Kata Benda)</button> <button data-template-id="q5-b" data-correct="true" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">B. Interjection (Kata Seru)</button> <button data-template-id="q5-c" data-correct="false" type="button" class="canva-button quiz-option rounded-xl border-2 border-[#17324d] bg-white p-4 text-left font-semibold">C. Pronoun (Kata Ganti)</button>
+        </div>
+       </article>
+      </div>
+      <div id="feedback-correct" class="hidden-force mt-6 rounded-xl border-2 border-[#25825c] bg-[#dff7e9] p-4" role="status">
+       <p data-template-id="correct-feedback" class="canva-text font-bold">✅ Benar sekali! Kamu hebat!</p>
+      </div>
+      <div id="feedback-wrong" class="hidden-force mt-6 rounded-xl border-2 border-[#d94d28] bg-[#ffe4dc] p-4" role="status">
+       <p data-template-id="wrong-feedback" class="canva-text font-bold">❌ Kurang tepat. Jawaban yang benar sudah ditandai hijau.</p>
+      </div>
+      <div class="mt-6 flex justify-end"><button id="next-button" data-template-id="next-question-button" type="button" class="canva-button hidden-force inline-flex items-center gap-2 rounded-xl border-2 border-[#17324d] px-5 py-3 font-bold shadow-[4px_4px_0_#17324d] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition"> <span>Lanjut</span><i data-lucide="arrow-right" class="h-5 w-5"></i> </button>
+      </div>
+     </div>
+     <div id="result-panel" data-template-id="result-panel" class="canva-panel hidden-force mt-10 rounded-3xl border-2 border-[#17324d] p-8 text-center paper-shadow" style="background-color:#fff3c4;" aria-live="polite">
+      <div class="mx-auto grid h-20 w-20 place-items-center rounded-full border-2 border-[#17324d] bg-[#ffd166]"><i data-lucide="trophy" class="h-10 w-10"></i>
+      </div>
+      <h2 data-template-id="result-title" class="canva-text display-font mt-5 font-extrabold">Kuis Selesai!</h2>
+      <p class="mt-3 font-bold"><span data-template-id="result-score-label" class="canva-text">Skor kamu:</span> <span id="final-score">0 / 5</span></p>
+      <p id="result-high" data-template-id="result-high-message" class="canva-text hidden-force mt-3">🎉 Sempurna! Kamu menguasai materi parts of speech dengan sangat baik!</p>
+      <p id="result-mid" data-template-id="result-mid-message" class="canva-text hidden-force mt-3">👍 Bagus! Terus belajar untuk hasil yang lebih sempurna!</p>
+      <p id="result-low" data-template-id="result-low-message" class="canva-text hidden-force mt-3">💪 Jangan menyerah! Coba baca kembali materinya dan ulangi kuisnya.</p><button id="restart-button" data-template-id="restart-button" type="button" class="canva-button mt-7 inline-flex items-center gap-2 rounded-xl border-2 border-[#17324d] px-6 py-3 font-bold shadow-[4px_4px_0_#17324d] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition"> <i data-lucide="rotate-ccw" class="h-5 w-5"></i><span>Ulangi Kuis</span> </button>
+     </div>
+    </div>
+   </section>
+  </main>
+  <footer data-template-id="footer-section" class="canva-footer w-full border-t-2 border-[#17324d] px-6 py-8">
+   <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+    <p data-template-id="footer-title" class="canva-text display-font font-bold">Parts of Speech Explorer</p>
+    <p data-template-id="footer-note" class="canva-text">Dibuat untuk membantu belajar bahasa Inggris dengan menyenangkan ✨</p>
+   </div>
+  </footer>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+
+      document.querySelectorAll(".material-card button[aria-expanded]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const card = button.closest(".material-card");
+          const isOpen = card.classList.toggle("is-open");
+          button.setAttribute("aria-expanded", String(isOpen));
+        });
+      });
+
+      const questions = Array.from(document.querySelectorAll(".quiz-question"));
+      const nextButton = document.getElementById("next-button");
+      const quizShell = document.getElementById("quiz-shell");
+      const resultPanel = document.getElementById("result-panel");
+      const correctFeedback = document.getElementById("feedback-correct");
+      const wrongFeedback = document.getElementById("feedback-wrong");
+      const counter = document.getElementById("question-counter");
+      const progress = document.getElementById("quiz-progress");
+      let current = 0;
+      let score = 0;
+      let answered = false;
+
+      function hideFeedback() {
+        correctFeedback.classList.add("hidden-force");
+        wrongFeedback.classList.add("hidden-force");
+      }
+
+      function selectAnswer(event) {
+        if (answered) return;
+        answered = true;
+
+        const selected = event.currentTarget;
+        const currentQuestion = questions[current];
+        const options = Array.from(currentQuestion.querySelectorAll(".quiz-option"));
+        const correctOption = options.find((option) => option.dataset.correct === "true");
+
+        options.forEach((option) => {
+          option.disabled = true;
+        });
+
+        correctOption.classList.add("is-correct");
+
+        if (selected.dataset.correct === "true") {
+          score += 1;
+          correctFeedback.classList.remove("hidden-force");
+        } else {
+          selected.classList.add("is-wrong");
+          wrongFeedback.classList.remove("hidden-force");
+        }
+
+        nextButton.classList.remove("hidden-force");
+      }
+
+      questions.forEach((question) => {
+        question.querySelectorAll(".quiz-option").forEach((option) => {
+          option.addEventListener("click", selectAnswer);
+        });
+      });
+
+      function showResult() {
+        quizShell.classList.add("hidden-force");
+        resultPanel.classList.remove("hidden-force");
+        document.getElementById("final-score").textContent = score + " / " + questions.length;
+
+        document.getElementById("result-high").classList.toggle("hidden-force", score < 5);
+        document.getElementById("result-mid").classList.toggle("hidden-force", score < 3 || score >= 5);
+        document.getElementById("result-low").classList.toggle("hidden-force", score >= 3);
+        resultPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      nextButton.addEventListener("click", () => {
+        if (!answered) return;
+
+        if (current === questions.length - 1) {
+          showResult();
+          return;
+        }
+
+        questions[current].classList.add("hidden-force");
+        current += 1;
+        questions[current].classList.remove("hidden-force");
+        answered = false;
+        hideFeedback();
+        nextButton.classList.add("hidden-force");
+        counter.textContent = (current + 1) + " / " + questions.length;
+        progress.style.width = ((current + 1) / questions.length * 100) + "%";
+      });
+
+      document.getElementById("restart-button").addEventListener("click", () => {
+        current = 0;
+        score = 0;
+        answered = false;
+
+        questions.forEach((question, index) => {
+          question.classList.toggle("hidden-force", index !== 0);
+          question.querySelectorAll(".quiz-option").forEach((option) => {
+            option.disabled = false;
+            option.classList.remove("is-correct", "is-wrong");
+          });
+        });
+
+        hideFeedback();
+        nextButton.classList.add("hidden-force");
+        counter.textContent = "1 / " + questions.length;
+        progress.style.width = "20%";
+        resultPanel.classList.add("hidden-force");
+        quizShell.classList.remove("hidden-force");
+        quizShell.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  </script>
+ </body>
+</html>
